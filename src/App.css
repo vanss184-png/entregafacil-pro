@@ -1,0 +1,295 @@
+import { useMemo, useState } from "react";
+
+export default function App() {
+  const [nome, setNome] = useState("");
+  const [entrou, setEntrou] = useState(false);
+
+  const [ganho, setGanho] = useState("");
+  const [gasolina, setGasolina] = useState("");
+  const [manutencao, setManutencao] = useState("");
+  const [km, setKm] = useState("");
+
+  const [lancamentos, setLancamentos] = useState([]);
+
+  const lucroAtual = useMemo(() => {
+    return (
+      Number(ganho || 0) -
+      Number(gasolina || 0) -
+      Number(manutencao || 0)
+    );
+  }, [ganho, gasolina, manutencao]);
+
+  const totalGanhos = lancamentos.reduce((s, item) => s + item.ganho, 0);
+  const totalGastos = lancamentos.reduce(
+    (s, item) => s + item.gasolina + item.manutencao,
+    0
+  );
+  const totalLucro = lancamentos.reduce((s, item) => s + item.lucro, 0);
+  const totalKm = lancamentos.reduce((s, item) => s + item.km, 0);
+
+  function salvarLancamento() {
+    const novo = {
+      id: Date.now(),
+      ganho: Number(ganho || 0),
+      gasolina: Number(gasolina || 0),
+      manutencao: Number(manutencao || 0),
+      km: Number(km || 0),
+      lucro:
+        Number(ganho || 0) -
+        Number(gasolina || 0) -
+        Number(manutencao || 0),
+    };
+
+    setLancamentos([novo, ...lancamentos]);
+    setGanho("");
+    setGasolina("");
+    setManutencao("");
+    setKm("");
+  }
+
+  function excluirLancamento(id) {
+    setLancamentos(lancamentos.filter((item) => item.id !== id));
+  }
+
+  if (!entrou) {
+    return (
+      <div style={styles.loginBg}>
+        <div style={styles.card}>
+          <h1 style={styles.titulo}>EntregaFácil PRO</h1>
+          <p style={styles.subtitulo}>Seu app simples de controle financeiro</p>
+
+          <input
+            style={styles.input}
+            placeholder="Digite seu nome"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+          />
+
+          <button
+            style={styles.botao}
+            onClick={() => setEntrou(true)}
+          >
+            Entrar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={styles.app}>
+      <div style={styles.topo}>
+        <h1 style={styles.tituloInterno}>Olá, {nome || "Motorista"}</h1>
+        <p style={styles.subtituloInterno}>Controle suas entregas</p>
+      </div>
+
+      <div style={styles.gridResumo}>
+        <div style={styles.caixaResumo}>
+          <strong>Ganhos</strong>
+          <div>R$ {totalGanhos.toFixed(2)}</div>
+        </div>
+
+        <div style={styles.caixaResumo}>
+          <strong>Gastos</strong>
+          <div>R$ {totalGastos.toFixed(2)}</div>
+        </div>
+
+        <div style={styles.caixaResumo}>
+          <strong>Lucro</strong>
+          <div>R$ {totalLucro.toFixed(2)}</div>
+        </div>
+
+        <div style={styles.caixaResumo}>
+          <strong>KM</strong>
+          <div>{totalKm}</div>
+        </div>
+      </div>
+
+      <div style={styles.cardBranco}>
+        <h2 style={styles.tituloSecao}>Novo lançamento</h2>
+
+        <input
+          style={styles.input}
+          type="number"
+          placeholder="Ganho"
+          value={ganho}
+          onChange={(e) => setGanho(e.target.value)}
+        />
+
+        <input
+          style={styles.input}
+          type="number"
+          placeholder="Gasolina"
+          value={gasolina}
+          onChange={(e) => setGasolina(e.target.value)}
+        />
+
+        <input
+          style={styles.input}
+          type="number"
+          placeholder="Manutenção"
+          value={manutencao}
+          onChange={(e) => setManutencao(e.target.value)}
+        />
+
+        <input
+          style={styles.input}
+          type="number"
+          placeholder="KM rodado"
+          value={km}
+          onChange={(e) => setKm(e.target.value)}
+        />
+
+        <p style={styles.lucroAtual}>
+          Lucro deste lançamento: <strong>R$ {lucroAtual.toFixed(2)}</strong>
+        </p>
+
+        <button style={styles.botao} onClick={salvarLancamento}>
+          Salvar lançamento
+        </button>
+      </div>
+
+      <div style={styles.cardBranco}>
+        <h2 style={styles.tituloSecao}>Lançamentos</h2>
+
+        {lancamentos.length === 0 ? (
+          <p>Nenhum lançamento ainda.</p>
+        ) : (
+          lancamentos.map((item) => (
+            <div key={item.id} style={styles.itemLista}>
+              <div>
+                <div><strong>Ganho:</strong> R$ {item.ganho.toFixed(2)}</div>
+                <div><strong>Gasolina:</strong> R$ {item.gasolina.toFixed(2)}</div>
+                <div><strong>Manutenção:</strong> R$ {item.manutencao.toFixed(2)}</div>
+                <div><strong>KM:</strong> {item.km}</div>
+                <div><strong>Lucro:</strong> R$ {item.lucro.toFixed(2)}</div>
+              </div>
+
+              <button
+                style={styles.botaoExcluir}
+                onClick={() => excluirLancamento(item.id)}
+              >
+                Excluir
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  loginBg: {
+    minHeight: "100vh",
+    background: "linear-gradient(to bottom, #f97316, #fff7ed)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+    fontFamily: "Arial, sans-serif",
+  },
+  app: {
+    minHeight: "100vh",
+    background: "#fff7ed",
+    padding: 20,
+    fontFamily: "Arial, sans-serif",
+  },
+  card: {
+    background: "white",
+    padding: 24,
+    borderRadius: 20,
+    width: "100%",
+    maxWidth: 380,
+    boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
+  },
+  cardBranco: {
+    background: "white",
+    padding: 20,
+    borderRadius: 20,
+    marginTop: 20,
+    boxShadow: "0 8px 20px rgba(0,0,0,0.08)",
+  },
+  topo: {
+    background: "#f97316",
+    color: "white",
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 20,
+  },
+  titulo: {
+    margin: 0,
+    color: "#f97316",
+    textAlign: "center",
+  },
+  subtitulo: {
+    textAlign: "center",
+    color: "#666",
+    marginBottom: 20,
+  },
+  tituloInterno: {
+    margin: 0,
+  },
+  subtituloInterno: {
+    marginTop: 8,
+    marginBottom: 0,
+  },
+  tituloSecao: {
+    marginTop: 0,
+    color: "#f97316",
+  },
+  input: {
+    width: "100%",
+    padding: 12,
+    marginTop: 10,
+    marginBottom: 10,
+    borderRadius: 10,
+    border: "1px solid #ddd",
+    boxSizing: "border-box",
+  },
+  botao: {
+    width: "100%",
+    padding: 14,
+    background: "#f97316",
+    color: "white",
+    border: "none",
+    borderRadius: 12,
+    cursor: "pointer",
+    fontWeight: "bold",
+    marginTop: 10,
+  },
+  botaoExcluir: {
+    padding: "10px 14px",
+    background: "#dc2626",
+    color: "white",
+    border: "none",
+    borderRadius: 10,
+    cursor: "pointer",
+    height: 40,
+  },
+  lucroAtual: {
+    marginTop: 10,
+    color: "#333",
+  },
+  gridResumo: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, 1fr)",
+    gap: 12,
+  },
+  caixaResumo: {
+    background: "white",
+    padding: 16,
+    borderRadius: 16,
+    boxShadow: "0 6px 16px rgba(0,0,0,0.06)",
+  },
+  itemLista: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    background: "#fff7ed",
+    padding: 14,
+    borderRadius: 14,
+    marginBottom: 12,
+    gap: 12,
+  },
+};
